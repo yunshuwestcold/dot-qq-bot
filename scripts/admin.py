@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from dotbot.config import Config
 from dotbot import live,usage
+import unicodedata
 import http.client,hmac,time
 
 FILES = {'settings': ROOT/'config/settings.json', 'persona': ROOT/'personality.md'}
@@ -189,6 +190,46 @@ def change(req):
     atomic(FILES[k],new)
     return state(snapshot())
 
+def alias_name(value):
+    check(type(value) is str and len(value)<=128, '备注过长')
+    check(not any(unicodedata.category(ch) in ('Cc','Cs','Zl','Zp') or
+                  (unicodedata.category(ch)=='Cf' and ord(ch)!=0x200d)
+                  for ch in value), '请勿输入换行或控制字符')
+    value=value.strip()
+    check(len(value)<=32, '备注最多 32 个字符，组合表情可能占多个字符')
+    return value if value.strip(chr(0x200d)).strip() else ''
+
+
+def alias_api(req=None, *, write=False):
+    # The caller holds both the process lock and the cross-process control lock.
+    path=ROOT/'.dot-group-aliases.json'
+    if path.is_symlink() or path.exists():
+        names=parse(read(path,1048576).decode('utf8'))
+    else:
+        names={}
+    check(type(names) is dict and all(live.identifier(g) and alias_name(v)==v and v
+          for g,v in names.items()),'本机备注文件格式错误')
+    cfg=config(parse(read(FILES['settings'],1048576).decode()))
+    active=set(cfg.allowed_groups)
+    if write:
+        check(type(req) is dict and set(req)=={'group','name','version'})
+        group=req['group']
+        check(live.identifier(group),'群标识无效')
+        name=alias_name(req['name'])
+        check(group in active or (not name and group in names),'只能为已授权群设置备注')
+        check(req['version']==live.stamp(names),'备注已在其他页面修改，请取消并刷新群列表')
+        if name:
+            names[group]=name
+        else:
+            names.pop(group,None)
+        data=encode(names)
+        check(len(data)<=1048576,'备注文件过大')
+        atomic(path,data)
+    return dict(names=names,version=live.stamp(names),
+                tags={g:live.stamp(g)[:8] for g in active.union(names)},
+                inactive=sorted(set(names)-active))
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
 
@@ -221,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
             challenge=h.get('X-Dot-Check','')
             if len(challenge)==48 and challenge.isascii():
                 return self.reply(200,hmac.digest(self.server.identity,challenge.encode(),'sha256').hex())
-        if self.path not in ('/api','/usage'):
+        if self.path not in ('/api','/usage','/aliases'):
             return self.reply(404,'无此页面')
         t=h.get('X-Token','')
         if len(t)!=112 or not t.isascii() or not secrets.compare_digest(t[48:],hashlib.blake2s(t[:48].encode(),key=SECRET).hexdigest()):
@@ -235,7 +276,10 @@ class Handler(BaseHTTPRequestHandler):
                 body=self.rfile.read(n)
                 check(len(body)==n)
                 req=parse(body.decode())
-            if self.path=='/usage':
+            if self.path=='/aliases':
+                with LOCK,live.control():
+                    result=alias_api(req if post else None,write=post)
+            elif self.path=='/usage':
                 if post:
                     with LOCK,live.control():
                         error=usage.update(ROOT,req)

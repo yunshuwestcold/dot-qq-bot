@@ -25,8 +25,22 @@ small,summary{color:#2852a1}p,pre{color:#405272}input,textarea,select{border-col
 #mailForm{display:flex;gap:14px;flex-wrap:wrap;align-items:center}#mailForm input{width:86px;padding:6px 8px}#mailForm input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
 #meter p{margin:6px 0}#meter details{margin:10px 0 0;padding:14px;box-shadow:none;background:#f8faff}
 #meter button{padding:7px 13px}#meter h2{margin:0}#mailStatus,#usageInfo{overflow-wrap:anywhere}
+
+.identity{margin:8px 0 12px;overflow-wrap:anywhere}
+.identity h3{font-size:19px;margin:0 0 4px;line-height:1.4;unicode-bidi:isolate}
+.identity .tag{color:#536783;font:13px monospace}
+.identity button,#meter .identity button{padding:3px 8px;font-size:13px;border-radius:8px}
+.identity details,#meter .identity details{padding:0;border:none;margin:6px 0;background:transparent;box-shadow:none}
+.identity summary{font-size:13px;font-weight:500}
+.identity code{user-select:all;font-size:13px;overflow-wrap:anywhere}
+dialog{width:min(420px,92%);border:0;border-radius:20px;padding:24px;color:#142951;background:#fffefa;box-shadow:0 24px 100px #0c204b55}
+dialog::backdrop{background:#091d428c}
+dialog code{display:block;overflow-wrap:anywhere;user-select:all}
+dialog footer{margin-top:18px}
+#aliasError,#aliasAlert{color:#a42534}
+#archive .identity{padding:12px;border:1px solid #d8e2f0;border-radius:12px}
 </style>
-<main><header><div><b>DOT　/　DETECTIVE OFFICE　03.1</b><h1>机器人侦探事务所</h1><small>● 本机管理　 /　群授权 · 性格 · 回复策略</small></div>
+<main><header><div><b>DOT　/　DETECTIVE OFFICE　03.2</b><h1>机器人侦探事务所</h1><small>● 本机管理　 /　群授权 · 性格 · 回复策略</small></div>
 <svg viewBox="0 0 260 155" aria-hidden="true">
 <g fill="none" stroke="#82afff" opacity=".5"><circle cx="154" cy="76" r="74" stroke-dasharray="4 6"/><circle cx="154" cy="76" r="67"/><path d="M0 55H260M130 0V155"/></g>
 <g stroke="#0c1c40" stroke-width="8" stroke-linecap="round"><path d="M193 75l43 56" stroke-width="20"/><path d="M193 75l43 56" stroke="#eab45c" stroke-width="10"/><circle cx="170" cy="48" r="42" fill="#a6e0ff"/><circle cx="170" cy="48" r="35" stroke="#fff" stroke-width="3" fill="none"/><path d="M36 47q0 65 64 34l8-28 12 1q4 58 62 25l8-29Z" fill="#e2f4ff"/><path d="M55 70l10-12m70 15 12-14" stroke="white" stroke-width="6"/></g>
@@ -49,14 +63,22 @@ small,summary{color:#2852a1}p,pre{color:#405272}input,textarea,select{border-col
 </details></section>
 <section id=desk hidden><footer><h2>群授权档案</h2><button id=reload>刷新群列表</button></footer>
 <p>入群事件或真实 @ 可发现候选。请核实群 OpenID 和许可。邀请人、发过 @ 的人都不一定是群主，默认不设管理员。候选保留 24 小时。</p>
-<div class=casegrid id=cards></div></section>
+<p>QQ 可能只提供群 OpenID。备注仅本机显示，不修改 QQ 群名。辨认已授权群时，可在目标群真正 @ 一次并提普通问题，再刷新用量找次数增加的群。此方法可能消耗一次模型调用。</p>
+<p id=aliasAlert role=status></p>
+<div class=casegrid id=cards></div><details id=archived hidden><summary>已撤销群的本机备注</summary><div id=archive></div></details></section>
+<dialog id=aliasDialog aria-labelledby=aliasLabel><form id=aliasForm>
+<h2 id=aliasLabel>编辑群备注</h2><code id=aliasGroup></code>
+<p>仅本机使用，不修改 QQ 群名。最多 32 个字符，留空可清除。</p>
+<label>本机备注<input id=aliasInput placeholder="例如 学习群 📚" autocomplete=off maxlength=128></label>
+<p role=alert id=aliasError></p>
+<footer><button type=button class=danger id=aliasClear>清除备注</button><button type=button id=aliasCancel>取消</button><button class=save id=aliasSave>保存备注</button></footer></form></dialog>
 <article hidden id=app style="display:none"><div>
 <section><h2>机器人性格</h2><p>直接编辑 personality.md。这里的称呼不会更改 QQ 平台显示名。</p>
 <textarea id=persona aria-label="机器人性格" spellcheck=false></textarea>
 <footer><small id=count></small><button class=save id=write>保存性格</button></footer></section>
 <section><h2>程序设置</h2><p>概率填 0 到 1 的小数，其余数值填整数。主动参数只有在相关权限和开关允许时才起作用。</p>
 <form id=form><div id=grid></div><footer><small>仅保存本区改动</small><button class=save id=apply>保存设置</button></footer></form></section></div>
-<aside><section><h2>侦探笔记 · 热加载</h2><p>运行中的 v0.3.1 在下一条消息或下一轮定时检查（约 20 秒）读取修改。磁盘保存成功不代表网关在线。</p><p>仅可撤销最近一次性格或参数保存。变更群授权后需重新核实授权。</p><button id=undo disabled>暂无可恢复备份</button></section>
+<aside><section><h2>侦探笔记 · 热加载</h2><p>运行中的 v0.3.2 在下一条消息或下一轮定时检查（约 20 秒）读取修改。磁盘保存成功不代表网关在线。</p><p>仅可撤销最近一次性格或参数保存。变更群授权后需重新核实授权。</p><button id=undo disabled>暂无可恢复备份</button></section>
 <section><h2>权限与开关 · 只读</h2><div id=flags></div><p>前两项是本地确认记录，后两项是程序开关。实际授权请到 QQ 开放平台核对。本页不会申请或更改权限。</p></section>
 <details open><summary>磁盘配置预览</summary><pre id=preview></pre></details></aside></article></main>
 <script nonce="NONCE_HERE">
@@ -77,6 +99,91 @@ function refresh(){
  $('apply').disabled=busy||!Object.keys(changes()).length
  $('undo').disabled=busy||!s.undo
 }
+let aliases=null,aliasSeq=0,editAlias=null
+const shortID=g=>g.length>13?g.slice(0,5)+'…'+g.slice(-5):g
+function identity(box,g,active,tag=null,archived=false){
+ const item=document.createElement('div')
+ item.className='identity'
+ item.dataset.group=g
+ item.dataset.mode=archived?'archive':active?'edit':'view'
+ item.dataset.tag=tag||''
+ box.append(item)
+ const title=document.createElement('h3')
+ const row=document.createElement('footer'),mark=document.createElement('span')
+ mark.className='tag';row.append(mark)
+ const btn=document.createElement('button')
+ btn.type='button'
+ btn.onclick=()=>openAlias(g,archived)
+ if(active||archived)row.append(btn)
+ const info=document.createElement('details'),toggle=document.createElement('summary'),code=document.createElement('code')
+ toggle.textContent='查看 OpenID'
+ code.textContent=g
+ info.append(toggle,code)
+ item.append(title,row,info)
+ title.dir='auto'
+ paintName(item)
+}
+function paintName(item){
+ const g=item.dataset.group,name=(aliases&&Object.hasOwn(aliases.names,g)?aliases.names[g]:'')
+ item.querySelector('h3').textContent=name||shortID(g)
+ const tag=item.dataset.tag||(aliases&&Object.hasOwn(aliases.tags,g)?aliases.tags[g]:'')
+ item.querySelector('.tag').textContent=tag?'#'+tag:'群标识'
+ const btn=item.querySelector('button')
+ if(btn){
+ btn.disabled=!aliases
+ btn.textContent=item.dataset.mode==='archive'?'清除备注':name?'修改备注':'添加备注'
+ }
+}
+function updateNames(data){
+ aliases=data
+ document.querySelectorAll('.identity').forEach(paintName)
+ $('archive').replaceChildren()
+ $('archived').hidden=!data.inactive.length
+ for(const g of data.inactive)identity($('archive'),g,false,null,true)
+ $('aliasAlert').textContent=''
+}
+async function aliasRequest(payload){
+ const r=await fetch('/aliases',{method:payload?'POST':'GET',headers:{'X-Token':'TOKEN_HERE','Content-Type':'application/json'},body:payload?JSON.stringify(payload):undefined})
+ const data=await r.json()
+ if(!r.ok)throw Error(data)
+ return data
+}
+async function refreshNames(){
+ const seq=++aliasSeq
+ try{const data=await aliasRequest();if(seq===aliasSeq)updateNames(data)}
+ catch(e){if(seq===aliasSeq)$('aliasAlert').textContent='群备注不可用，请检查本机备注文件或刷新页面。'}
+}
+function openAlias(g,archived){
+ if(!aliases)return
+ editAlias={group:g,version:aliases.version}
+ $('aliasGroup').textContent=g
+ $('aliasInput').value=Object.hasOwn(aliases.names,g)?aliases.names[g]:''
+ $('aliasInput').disabled=archived
+ $('aliasSave').hidden=archived
+ $('aliasClear').hidden=!Object.hasOwn(aliases.names,g)
+ $('aliasError').textContent=''
+ $('aliasLabel').textContent=archived?'清除已撤销群备注':'编辑群备注'
+ $('aliasDialog').showModal()
+ if(!archived)$('aliasInput').select()
+}
+async function saveName(name){
+ const form=$('aliasForm')
+ if(form.inert)return
+ form.inert=true
+ try{
+ const data=await aliasRequest({...editAlias,name})
+ ++aliasSeq
+ updateNames(data)
+ $('aliasDialog').close()
+ $('msg').textContent=name.trim()?'本机备注已保存':'本机备注已清除'
+ $('msg').className=''
+ }catch(e){$('aliasError').textContent=e.message}
+ finally{form.inert=false}
+}
+$('aliasForm').onsubmit=e=>{e.preventDefault();saveName($('aliasInput').value)}
+$('aliasCancel').onclick=()=>$('aliasDialog').close()
+$('aliasClear').onclick=()=>saveName('')
+$('aliasDialog').oncancel=e=>{if($('aliasForm').inert)e.preventDefault()}
 function groups(){
  $('desk').hidden=false
  const cards=$('cards')
@@ -92,7 +199,7 @@ function groups(){
  const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
  }
  add('b','CASE '+String(i+1).padStart(3,'0')+'  /  '+(active?'已授权群':'新案件 · 待授权群'))
- add('code',g)
+ identity(box,g,active)
  if(row)add('small',(row.source==='GROUP_ADD_ROBOT'?'机器人入群':'群内 @')+'　'+new Date(row.at*1000).toLocaleString('zh-CN'))
  const current=Object.hasOwn(s.admins,g)?s.admins[g]:[]
  const people=row?.people||{}
@@ -164,9 +271,10 @@ async function request(kind,value){
  const data=await r.json()
  if(!r.ok)throw Error(data)
  render(data,kind)
+ refreshNames()
  if(write)loadUsage()
- msg.textContent=kind==='refresh'?'已刷新群列表。':kind?(kind==='undo'?'已恢复':'已保存')+'。运行中的 v0.3.1 将自动读取。':'已载入磁盘配置。性格和程序设置分别保存。'
- }catch(e){msg.className='error';msg.textContent=e.message+'　如磁盘文件无效，运行中的 v0.3.1 将沿用最近有效配置。'}
+ msg.textContent=kind==='refresh'?'已刷新群列表。':kind?(kind==='undo'?'已恢复':'已保存')+'。运行中的 v0.3.2 将自动读取。':'已载入磁盘配置。性格和程序设置分别保存。'
+ }catch(e){msg.className='error';msg.textContent=e.message+'　如磁盘文件无效，运行中的 v0.3.2 将沿用最近有效配置。'}
  finally{busy=false;$('app').inert=false;$('desk').inert=false;if(s)refresh()}
 }
 $('app').oninput=refresh
@@ -181,7 +289,8 @@ function gauge(label,r,id){
  const node=document.createElement(tag);node.textContent=value;box.append(node);return node
  }
  add('small',label+' · '+(r.left===0?'额度耗尽':r.low?'余量不足':'正常'))
- add('code',id||'全部群合计')
+ if(id)identity(box,r.group,r.active,r.tag)
+ else add('code','全部群合计')
  add('strong',r.used)
  add('span',' / '+r.limit+' 次')
  const track=add('div','');track.className='bar'
@@ -204,7 +313,7 @@ async function loadUsage(save=false){
  $('usageInfo').textContent=u.error||u.day+'　'+u.zone+' · 当地 00:00 重置 · 每 15 秒刷新'
  if(!u.error){
  gauge('全局',u.total)
- u.groups.forEach(r=>gauge(r.active?'已授权群':'已撤销或未授权',r,r.group+'  #'+r.tag))
+ u.groups.forEach(r=>gauge(r.active?'已授权群':'已撤销或未授权',r,r.group))
  }
  $('mailStatus').textContent='QQ 邮箱预警 · '+(u.options.enabled?'已开启':'已关闭')+' · '+(u.configured?'已配置':'未配置')+'　'+u.last
  if(!mailDirty||save){
@@ -222,7 +331,7 @@ async function loadUsage(save=false){
 }
 $('mailForm').oninput=()=>{mailDirty=true;$('saveMail').disabled=!mailVersion||usageBusy}
 $('mailForm').onsubmit=e=>{e.preventDefault();loadUsage(true)}
-$('usageReload').onclick=()=>loadUsage()
+$('usageReload').onclick=()=>{loadUsage();refreshNames()}
 loadUsage()
 setInterval(()=>{if(!document.hidden)loadUsage()},15000)
 window.onbeforeunload=e=>{if(mailDirty||s&&(dirty()||Object.keys(changes()).length)){e.preventDefault();e.returnValue=''}}

@@ -46,3 +46,6 @@ mail-credentials*
 .dot-mail-*
 .dot-meter-*
 .dot-admin-instance
+
+# Private group display names
+.dot-group-aliases.json

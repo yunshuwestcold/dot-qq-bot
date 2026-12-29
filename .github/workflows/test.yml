@@ -28,6 +28,6 @@ jobs:
       - name: Check local-only file exclusions
         shell: bash
         run: |
-          for path in .env .dot-mail-history.json .dot-mail-ready.json .dot-alerts.json .dot-admin-instance .dot-meter-mode.json smtp-local.json memory/dot.sqlite3 config/settings.json personality.md; do
+          for path in .env .dot-group-aliases.json .dot-mail-history.json .dot-mail-ready.json .dot-alerts.json .dot-admin-instance .dot-meter-mode.json smtp-local.json memory/dot.sqlite3 config/settings.json personality.md; do
             git check-ignore -q --no-index "$path" || exit 1
           done
