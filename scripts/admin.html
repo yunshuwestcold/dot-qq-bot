@@ -15,13 +15,38 @@ button{color:#203f80;border-color:#b7c9ed;transition:.2s}button.save{background:
 small,summary{color:#2852a1}p,pre{color:#405272}input,textarea,select{border-color:#d0d8e8;background:#f8faff;color:#122854}textarea{background:repeating-linear-gradient(#fffdf6 0 29px,#dee6ef 29px 30px);line-height:30px;padding-top:2px}aside section:first-child{background:#fff7da;transform:rotate(.4deg)}
 .casegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}.case{background:#f1f5ff;border:1px solid #d1def9;border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}.new{background:#fff6ee;border-color:#f4d0bf}.new b{color:#bc2941}.case b{color:#234c9f;font-size:13px}.case code{display:block;font-size:16px;margin:8px 0;user-select:all}.case label{display:block;font-size:14px;font-weight:400;margin:6px 0}.case input{width:17px;height:17px;vertical-align:middle;accent-color:#2050b7}.case footer{margin-top:12px}.case button{padding:7px 14px}#desk p{margin:5px 0 15px}
 @media(max-width:620px){header{padding:20px}header svg{position:absolute;right:-4px;top:8px;width:90px}header b{font-size:10px;letter-spacing:1px}header h1{font-size:22px}#msg{font-size:13px}.case{padding:12px}}
+
+#meter{border-top:4px solid #254eb2}#meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:16px 0}
+.gauge{border-radius:14px;padding:16px;background:#edf3ff;border:1px solid #d6e2fa;min-width:0;overflow-wrap:anywhere}
+.gauge.low{background:#fff2ef;border-color:#f5c5c4}.gauge.low strong,.gauge.low small{color:#aa2036}
+.gauge code{font-size:14px;display:block;line-height:1.5;min-height:25px;white-space:normal}
+.gauge strong{font-size:27px}.gauge small{font-weight:600}.bar{height:7px;background:#152a540f;border-radius:9px;overflow:hidden;margin:9px 0}
+.bar div{height:100%;background:#2456bd;border-radius:9px}.low .bar div{background:#dd354c}
+#mailForm{display:flex;gap:14px;flex-wrap:wrap;align-items:center}#mailForm input{width:86px;padding:6px 8px}#mailForm input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+#meter p{margin:6px 0}#meter details{margin:10px 0 0;padding:14px;box-shadow:none;background:#f8faff}
+#meter button{padding:7px 13px}#meter h2{margin:0}#mailStatus,#usageInfo{overflow-wrap:anywhere}
 </style>
-<main><header><div><b>DOT　/　DETECTIVE OFFICE　03</b><h1>机器人侦探事务所</h1><small>● 本机管理　 /　群授权 · 性格 · 回复策略</small></div>
+<main><header><div><b>DOT　/　DETECTIVE OFFICE　03.1</b><h1>机器人侦探事务所</h1><small>● 本机管理　 /　群授权 · 性格 · 回复策略</small></div>
 <svg viewBox="0 0 260 155" aria-hidden="true">
 <g fill="none" stroke="#82afff" opacity=".5"><circle cx="154" cy="76" r="74" stroke-dasharray="4 6"/><circle cx="154" cy="76" r="67"/><path d="M0 55H260M130 0V155"/></g>
 <g stroke="#0c1c40" stroke-width="8" stroke-linecap="round"><path d="M193 75l43 56" stroke-width="20"/><path d="M193 75l43 56" stroke="#eab45c" stroke-width="10"/><circle cx="170" cy="48" r="42" fill="#a6e0ff"/><circle cx="170" cy="48" r="35" stroke="#fff" stroke-width="3" fill="none"/><path d="M36 47q0 65 64 34l8-28 12 1q4 58 62 25l8-29Z" fill="#e2f4ff"/><path d="M55 70l10-12m70 15 12-14" stroke="white" stroke-width="6"/></g>
 <path d="M108 115Q48 66 57 142Q60 156 108 130Q170 165 164 134Q175 78 108 115" fill="#f33549" stroke="#711d37" stroke-width="5"/><path d="M70 117l35 6-36 9m80-18-36 10 35 7" fill="#b60f3a"/><rect x="98" y="110" width="23" height="26" rx="7" fill="#ff5365" stroke="#851832" stroke-width="4"/></svg></header>
 <div id=msg role=status>正在读取本机配置…</div>
+<section id=meter>
+<footer><h2>今日模型用量</h2><button id=usageReload>刷新用量</button></footer>
+<p id=usageInfo role=status>正在读取本机计数…</p>
+<div id=meters></div>
+<small>按模型调用尝试统计，失败也可能计数。总量含已撤销群，非服务商账单。群与全局限额同时生效。</small>
+<details><summary id=mailStatus>QQ 邮箱预警</summary>
+<p>在本机运行 mail-setup.bat 绑定本人邮箱。剩余次数 ≤ 阈值时提醒，仅统计今天有调用的范围。</p>
+<form id=mailForm>
+<label><input id=mailEnabled type=checkbox> 启用邮件</label>
+<label>每群 ≤ <input type=number required min=0 max=500 id=mailGroup></label>
+<label>全局 ≤ <input type=number required min=0 max=1000 id=mailTotal></label>
+<button class=save id=saveMail disabled>保存预警</button>
+</form>
+<p id=mailNote role=status>同一范围、日期和阈值最多尝试一次。仅在机器人运行时检查。</p>
+</details></section>
 <section id=desk hidden><footer><h2>群授权档案</h2><button id=reload>刷新群列表</button></footer>
 <p>入群事件或真实 @ 可发现候选。请核实群 OpenID 和许可。邀请人、发过 @ 的人都不一定是群主，默认不设管理员。候选保留 24 小时。</p>
 <div class=casegrid id=cards></div></section>
@@ -31,7 +56,7 @@ small,summary{color:#2852a1}p,pre{color:#405272}input,textarea,select{border-col
 <footer><small id=count></small><button class=save id=write>保存性格</button></footer></section>
 <section><h2>程序设置</h2><p>概率填 0 到 1 的小数，其余数值填整数。主动参数只有在相关权限和开关允许时才起作用。</p>
 <form id=form><div id=grid></div><footer><small>仅保存本区改动</small><button class=save id=apply>保存设置</button></footer></form></section></div>
-<aside><section><h2>侦探笔记 · 热加载</h2><p>运行中的 v0.3 在下一条消息或下一轮定时检查（约 20 秒）读取修改。磁盘保存成功不代表网关在线。</p><p>仅可撤销最近一次性格或参数保存。变更群授权后需重新核实授权。</p><button id=undo disabled>暂无可恢复备份</button></section>
+<aside><section><h2>侦探笔记 · 热加载</h2><p>运行中的 v0.3.1 在下一条消息或下一轮定时检查（约 20 秒）读取修改。磁盘保存成功不代表网关在线。</p><p>仅可撤销最近一次性格或参数保存。变更群授权后需重新核实授权。</p><button id=undo disabled>暂无可恢复备份</button></section>
 <section><h2>权限与开关 · 只读</h2><div id=flags></div><p>前两项是本地确认记录，后两项是程序开关。实际授权请到 QQ 开放平台核对。本页不会申请或更改权限。</p></section>
 <details open><summary>磁盘配置预览</summary><pre id=preview></pre></details></aside></article></main>
 <script nonce="NONCE_HERE">
@@ -139,14 +164,67 @@ async function request(kind,value){
  const data=await r.json()
  if(!r.ok)throw Error(data)
  render(data,kind)
- msg.textContent=kind==='refresh'?'已刷新群列表。':kind?(kind==='undo'?'已恢复':'已保存')+'。运行中的 v0.3 将自动读取。':'已载入磁盘配置。性格和程序设置分别保存。'
- }catch(e){msg.className='error';msg.textContent=e.message+'　如磁盘文件无效，运行中的 v0.3 将沿用最近有效配置。'}
+ if(write)loadUsage()
+ msg.textContent=kind==='refresh'?'已刷新群列表。':kind?(kind==='undo'?'已恢复':'已保存')+'。运行中的 v0.3.1 将自动读取。':'已载入磁盘配置。性格和程序设置分别保存。'
+ }catch(e){msg.className='error';msg.textContent=e.message+'　如磁盘文件无效，运行中的 v0.3.1 将沿用最近有效配置。'}
  finally{busy=false;$('app').inert=false;$('desk').inert=false;if(s)refresh()}
 }
 $('app').oninput=refresh
 $('form').onsubmit=e=>{e.preventDefault();request('settings',changes())}
 $('write').onclick=()=>request('persona',$('persona').value)
 $('undo').onclick=()=>{if(confirm('恢复上一次修改前的文件？两个区的未保存草稿将丢失。'))request('undo',null)}
-window.onbeforeunload=e=>{if(s&&(dirty()||Object.keys(changes()).length)){e.preventDefault();e.returnValue=''}}
+let mailVersion=null,mailDirty=false,usageBusy=false
+function gauge(label,r,id){
+ const box=document.createElement('div')
+ box.className='gauge'+(r.low?' low':'')
+ function add(tag,value){
+ const node=document.createElement(tag);node.textContent=value;box.append(node);return node
+ }
+ add('small',label+' · '+(r.left===0?'额度耗尽':r.low?'余量不足':'正常'))
+ add('code',id||'全部群合计')
+ add('strong',r.used)
+ add('span',' / '+r.limit+' 次')
+ const track=add('div','');track.className='bar'
+ const fill=document.createElement('div');fill.style.width=Math.min(100,r.pct)+'%';track.append(fill)
+ add('small','剩余 '+r.left+' 次　·　已用 '+r.pct+'%')
+ $('meters').append(box)
+}
+async function loadUsage(save=false){
+ if(usageBusy)return
+ usageBusy=true
+ $('saveMail').disabled=true
+ const form=$('mailForm')
+ if(save)form.inert=true
+ try{
+ const payload={version:mailVersion,options:{enabled:$('mailEnabled').checked,group:$('mailGroup').valueAsNumber,total:$('mailTotal').valueAsNumber}}
+ const response=await fetch('/usage',{method:save?'POST':'GET',headers:{'X-Token':'TOKEN_HERE','Content-Type':'application/json'},body:save?JSON.stringify(payload):undefined})
+ const u=await response.json()
+ if(!response.ok)throw Error(u)
+ $('meters').replaceChildren()
+ $('usageInfo').textContent=u.error||u.day+'　'+u.zone+' · 当地 00:00 重置 · 每 15 秒刷新'
+ if(!u.error){
+ gauge('全局',u.total)
+ u.groups.forEach(r=>gauge(r.active?'已授权群':'已撤销或未授权',r,r.group+'  #'+r.tag))
+ }
+ $('mailStatus').textContent='QQ 邮箱预警 · '+(u.options.enabled?'已开启':'已关闭')+' · '+(u.configured?'已配置':'未配置')+'　'+u.last
+ if(!mailDirty||save){
+ mailVersion=u.version
+ $('mailEnabled').checked=u.options.enabled
+ $('mailGroup').value=u.options.group
+ $('mailTotal').value=u.options.total
+ mailDirty=false
+ if(save)$('mailNote').textContent='预警设置已保存。运行中的机器人约每 30 秒检查一次。'
+ }
+ }catch(e){
+ if(save)$('mailNote').textContent=e.message
+ else{$('meters').replaceChildren();$('usageInfo').textContent='用量不可用，请检查配置或刷新页面。'}
+ }finally{usageBusy=false;form.inert=false;$('saveMail').disabled=!mailVersion||!mailDirty}
+}
+$('mailForm').oninput=()=>{mailDirty=true;$('saveMail').disabled=!mailVersion||usageBusy}
+$('mailForm').onsubmit=e=>{e.preventDefault();loadUsage(true)}
+$('usageReload').onclick=()=>loadUsage()
+loadUsage()
+setInterval(()=>{if(!document.hidden)loadUsage()},15000)
+window.onbeforeunload=e=>{if(mailDirty||s&&(dirty()||Object.keys(changes()).length)){e.preventDefault();e.returnValue=''}}
 request()
 </script></html>

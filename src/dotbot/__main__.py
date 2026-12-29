@@ -92,7 +92,8 @@ async def run(args):
             for sig in (signal.SIGINT,signal.SIGTERM):
                 try:loop.add_signal_handler(sig,stop.set)
                 except (NotImplementedError,RuntimeError):pass
-            tasks=[asyncio.create_task(qq.run(engine.on_event)),asyncio.create_task(engine.scheduler()),asyncio.create_task(stop.wait())]
+            from .alerts import monitor
+            tasks=[asyncio.create_task(monitor(p,live)),asyncio.create_task(qq.run(engine.on_event)),asyncio.create_task(engine.scheduler()),asyncio.create_task(stop.wait())]
             try:
                 done,_=await asyncio.wait(tasks,return_when=asyncio.FIRST_COMPLETED)
                 for task in done:task.result()

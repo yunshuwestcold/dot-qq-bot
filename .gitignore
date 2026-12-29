@@ -35,3 +35,14 @@ config/*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Operator-only SMTP profiles, counters, deduplication and dashboard state
+.dot-qq-bot/
+smtp-*.json
+smtp.json
+*.smtp
+mail-credentials*
+.dot-alerts.json
+.dot-mail-*
+.dot-meter-*
+.dot-admin-instance

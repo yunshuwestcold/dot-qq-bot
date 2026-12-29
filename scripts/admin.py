@@ -7,7 +7,8 @@ from zoneinfo import available_timezones
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from dotbot.config import Config
-from dotbot import live
+from dotbot import live,usage
+import http.client,hmac,time
 
 FILES = {'settings': ROOT/'config/settings.json', 'persona': ROOT/'personality.md'}
 BACK = ROOT/'.dot-admin-undo.json'
@@ -216,7 +217,11 @@ class Handler(BaseHTTPRequestHandler):
             token=self.nonce+hashlib.blake2s(self.nonce.encode(),key=SECRET).hexdigest()
             page=Path(__file__).with_name('admin.html').read_bytes()
             return self.reply(200,page.replace(b'NONCE_HERE',self.nonce.encode()).replace(b'TOKEN_HERE',token.encode()),True)
-        if self.path!='/api':
+        if not post and self.path=='/dot-instance' and hasattr(self.server,'identity'):
+            challenge=h.get('X-Dot-Check','')
+            if len(challenge)==48 and challenge.isascii():
+                return self.reply(200,hmac.digest(self.server.identity,challenge.encode(),'sha256').hex())
+        if self.path not in ('/api','/usage'):
             return self.reply(404,'无此页面')
         t=h.get('X-Token','')
         if len(t)!=112 or not t.isascii() or not secrets.compare_digest(t[48:],hashlib.blake2s(t[:48].encode(),key=SECRET).hexdigest()):
@@ -230,8 +235,16 @@ class Handler(BaseHTTPRequestHandler):
                 body=self.rfile.read(n)
                 check(len(body)==n)
                 req=parse(body.decode())
-            with LOCK,live.control():
-                result=change(req) if post else state(snapshot())
+            if self.path=='/usage':
+                if post:
+                    with LOCK,live.control():
+                        error=usage.update(ROOT,req)
+                        check(not error,error)
+                cfg=config(parse(read(FILES['settings'],1048576).decode()))
+                result=usage.dashboard(ROOT,cfg)
+            else:
+                with LOCK,live.control():
+                    result=change(req) if post else state(snapshot())
         except Problem as e:
             return self.reply(400,str(e))
         except Exception:
@@ -249,13 +262,48 @@ class Local(ThreadingHTTPServer):
         return sock,addr
     def handle_error(self,*args): pass
 
-if __name__=='__main__':
-    with Local(('127.0.0.1',18763),Handler) as server:
-        url='http://127.0.0.1:18763/'
+def same_instance(port):
+    conn=http.client.HTTPConnection('127.0.0.1',port,timeout=1)
+    try:
+        key=read(ROOT/'.dot-admin-instance',32)
+        if len(key)!=32:return False
+        challenge=secrets.token_hex(24)
+        conn.request('GET','/dot-instance',headers={'X-Dot-Check':challenge})
+        response=conn.getresponse()
+        return response.status==200 and hmac.compare_digest(
+            json.loads(response.read(128)),hmac.digest(key,challenge.encode(),'sha256').hex())
+    except Exception:
+        return False
+    finally:
+        conn.close()
+
+
+def launch(port=18763):
+    url=f'http://127.0.0.1:{port}/'
+    browser='--no-browser' not in sys.argv
+    try:
+        server=Local(('127.0.0.1',port),Handler)
+    except OSError:
+        for _ in range(3):
+            if same_instance(port):
+                print('Dot 控制台已在运行',url,flush=True)
+                if browser:webbrowser.open(url)
+                return 0
+            time.sleep(.15)
+        print(f'无法使用端口 {port}。可能是其他程序、不同项目或旧版后台，请手动检查。未关闭任何进程。')
+        return 1
+    with server:
+        server.identity=secrets.token_bytes(32)
+        atomic(ROOT/'.dot-admin-instance',server.identity)
         print(url,' Ctrl+C 关闭管理后台',flush=True)
-        if '--no-browser' not in sys.argv:
+        if browser:
             threading.Timer(.4,webbrowser.open,args=(url,)).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+    return 0
+
+
+if __name__=='__main__':
+    raise SystemExit(launch())

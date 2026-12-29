@@ -6,6 +6,10 @@ An independent Python assistant for approved QQ groups. It uses QQ's bot WebSock
 
 ![Local dashboard with fictional groups](docs/dashboard.png)
 
+## v0.3.1 · Daily usage
+
+The dashboard shows daily local model attempts and remaining limits per group and globally. Attempts can include failed calls. Optional QQ Mail alerts are off by default. Run mail-setup.bat on Windows or .venv/bin/python -I scripts/mail_setup.py on Linux with your own account. Use a dedicated SMTP authorization code, then enable alerts on the dashboard. Credentials are stored in a private, unencrypted profile under the home directory. The running bot checks limits independently of the page. See [operating details](docs/USAGE-0.3.1.md).
+
 ## Offline quick start
 
 Use Python 3.11 or 3.12 from the project root. Installation needs internet access. The demo requires no credentials.

@@ -6,6 +6,11 @@ from .security import clean,sensitive,output_text
 
 log=logging.getLogger(__name__)
 
+class BudgetExhausted(RuntimeError):
+    pass
+
+LIMIT_MESSAGE="今天的本群或全局模型调用次数已达本地上限，请在配置时区的次日再试。"
+
 class Engine:
     live=None
     def __init__(self,config,store,model,transport,clock=time.time,rng=random.random):
@@ -50,6 +55,7 @@ class Engine:
                     return await self.emit(g,u,"不能通过群聊记录或处理凭据、身份证等敏感信息。",reply_to=e.id)
                 if body=="/总结":
                     try: reply=await self.model_reply(g,self.payload(g,"_summary","总结本群当前授权保留的近期公开讨论及待办线索；不编造内容。"))
+                    except BudgetExhausted:reply=LIMIT_MESSAGE
                     except Exception:reply="暂时无法生成摘要。"
                 else: reply=self.command(g,u,body)
                 return await self.emit(g,u,reply,reply_to=e.id)
@@ -58,8 +64,10 @@ class Engine:
             if e.mentioned:
                 if not self.s.permitted(g,u,self.c):return
                 try: answer=await self.model_reply(g,self.payload(g,u,body))
+                except BudgetExhausted:
+                    return await self.emit(g,u,LIMIT_MESSAGE,reply_to=e.id)
                 except Exception:
-                    return await self.emit(g,u,"暂时没能调用模型，稍后再试。",reply_to=e.id)
+                    return await self.emit(g,u,"模型服务请求未完成，请稍后再试或联系管理员检查服务配置。",reply_to=e.id)
                 if await self.emit(g,u,answer,reply_to=e.id):
                     self.s.add_history(g,u,"assistant",output_text(answer,self.c.max_output_chars))
             elif self.proactive(g) and self.c.platform_full_message_confirmed and self.c.capture_group_context:
@@ -75,7 +83,7 @@ class Engine:
         day=datetime.fromtimestamp(self.clock(),self.zone).date().isoformat()
         if not self.s.model_reserve(g,day,self.c.max_model_calls_per_group_day,self.c.max_model_calls_day):
             self.s.audit(g,"_quota","model","budget_exhausted")
-            raise RuntimeError("Daily model budget exhausted")
+            raise BudgetExhausted
         return await self.model.reply(payload)
     def payload(self,g,u,question,mode="direct"):
         # No raw OpenIDs in model prompt; consistent labels within the bounded context only.

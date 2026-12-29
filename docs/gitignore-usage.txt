@@ -1,0 +1,13 @@
+.dot-*
+.dot-qq-bot/
+smtp-*.json
+smtp.json
+*.smtp
+mail-credentials*
+.env*
+!.env.example
+memory/
+logs/
+*.sqlite*
+config/settings.json
+personality.md
