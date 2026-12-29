@@ -1,0 +1,23 @@
+{
+  "timezone": "Asia/Shanghai",
+  "allowed_groups": [],
+  "group_admins": {},
+  "platform_full_message_confirmed": false,
+  "platform_proactive_confirmed": false,
+  "capture_group_context": false,
+  "default_proactive": false,
+  "proactive_min_interval_sec": 900,
+  "proactive_probability": 0.04,
+  "min_member_interval_sec": 8,
+  "min_group_interval_sec": 3,
+  "max_group_replies_hour": 30,
+  "max_model_calls_per_group_day": 60,
+  "max_model_calls_day": 150,
+  "max_context_messages": 18,
+  "max_context_days": 7,
+  "max_input_chars": 4000,
+  "max_output_chars": 1400,
+  "openai_max_output_tokens": 700,
+  "max_group_memory": 100,
+  "max_member_memory": 30
+}

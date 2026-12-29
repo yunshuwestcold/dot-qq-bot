@@ -1,0 +1,152 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dot · 机器人管理</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5f4;color:#183636;font:15px/1.65 system-ui,"Microsoft YaHei";margin:0}main{width:min(1100px,94%);margin:auto;padding:32px 0 80px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+b,small{color:#076c60}b{letter-spacing:2px}h1{font-size:30px;margin:5px 0 18px}h2{font-size:19px;margin:0 0 12px}article{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:20px}section,details{background:white;padding:22px;border-radius:18px;border:1px solid #dae5e0;margin-bottom:18px}
+button,input,textarea,select{font:inherit;border-radius:9px;padding:9px 13px;border:1px solid #c6d6d2;background:white;color:inherit}textarea,input,select{width:100%;margin:5px 0;background:#f8faf9}textarea{height:290px;resize:vertical;line-height:1.85}button,summary{cursor:pointer;font-weight:600}button.save{background:#076c60;color:white;border:0}button:disabled{opacity:.45;cursor:default}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:16px;margin-bottom:22px}label{font-weight:600}small{display:block;font-weight:400}p,pre{font-size:14px;color:#486563;white-space:pre-wrap;overflow-wrap:anywhere}#msg{position:sticky;top:5px;background:#153f3c;color:white;padding:12px 18px;border-radius:10px;margin:0 0 20px;z-index:1}#msg.error{background:#983222}aside section:first-child{background:#e1f2ed}pre{font:13px/1.8 monospace;user-select:all}summary{color:#076c60}@media(max-width:780px){article{display:block}section{padding:16px}main{padding-top:15px}}
+
+body{background-color:#f6f3ea;background-image:linear-gradient(#152b5410 1px,transparent 1px),linear-gradient(90deg,#152b5410 1px,transparent 1px);background-size:26px 26px;color:#142951}
+main{max-width:1130px}header{background:linear-gradient(116deg,#101f43,#173981 70%,#2856af);color:white;padding:26px 34px;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 12px 26px #14295124}
+header b{font:700 12px monospace;letter-spacing:3px;color:#b4d5ff}header h1{font-size:clamp(24px,4vw,37px);margin:5px 0;letter-spacing:2px}header small{color:#dae8ff}
+header svg{width:230px;max-width:35%;transform:rotate(-9deg)}
+section,details{border:1px solid #dbdfeb;box-shadow:0 5px 14px #0b24490a;background:#fffefa}
+h2{display:flex;align-items:center;gap:10px}h2:before{content:"";display:block;width:5px;height:18px;background:#d72843;border-radius:2px}
+#msg{margin:14px 0;background:#e4edff;color:#173e93;border:1px solid #b7ccf4;box-shadow:0 3px 6px #152b5410}#msg.error{color:white;background:#a42534}
+button{color:#203f80;border-color:#b7c9ed;transition:.2s}button.save{background:#2355bd}button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px #122d6922}button.danger{color:#ba1c36;border-color:#f2bec8}
+small,summary{color:#2852a1}p,pre{color:#405272}input,textarea,select{border-color:#d0d8e8;background:#f8faff;color:#122854}textarea{background:repeating-linear-gradient(#fffdf6 0 29px,#dee6ef 29px 30px);line-height:30px;padding-top:2px}aside section:first-child{background:#fff7da;transform:rotate(.4deg)}
+.casegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}.case{background:#f1f5ff;border:1px solid #d1def9;border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}.new{background:#fff6ee;border-color:#f4d0bf}.new b{color:#bc2941}.case b{color:#234c9f;font-size:13px}.case code{display:block;font-size:16px;margin:8px 0;user-select:all}.case label{display:block;font-size:14px;font-weight:400;margin:6px 0}.case input{width:17px;height:17px;vertical-align:middle;accent-color:#2050b7}.case footer{margin-top:12px}.case button{padding:7px 14px}#desk p{margin:5px 0 15px}
+@media(max-width:620px){header{padding:20px}header svg{position:absolute;right:-4px;top:8px;width:90px}header b{font-size:10px;letter-spacing:1px}header h1{font-size:22px}#msg{font-size:13px}.case{padding:12px}}
+</style>
+<main><header><div><b>DOT　/　DETECTIVE OFFICE　03</b><h1>机器人侦探事务所</h1><small>● 本机管理　 /　群授权 · 性格 · 回复策略</small></div>
+<svg viewBox="0 0 260 155" aria-hidden="true">
+<g fill="none" stroke="#82afff" opacity=".5"><circle cx="154" cy="76" r="74" stroke-dasharray="4 6"/><circle cx="154" cy="76" r="67"/><path d="M0 55H260M130 0V155"/></g>
+<g stroke="#0c1c40" stroke-width="8" stroke-linecap="round"><path d="M193 75l43 56" stroke-width="20"/><path d="M193 75l43 56" stroke="#eab45c" stroke-width="10"/><circle cx="170" cy="48" r="42" fill="#a6e0ff"/><circle cx="170" cy="48" r="35" stroke="#fff" stroke-width="3" fill="none"/><path d="M36 47q0 65 64 34l8-28 12 1q4 58 62 25l8-29Z" fill="#e2f4ff"/><path d="M55 70l10-12m70 15 12-14" stroke="white" stroke-width="6"/></g>
+<path d="M108 115Q48 66 57 142Q60 156 108 130Q170 165 164 134Q175 78 108 115" fill="#f33549" stroke="#711d37" stroke-width="5"/><path d="M70 117l35 6-36 9m80-18-36 10 35 7" fill="#b60f3a"/><rect x="98" y="110" width="23" height="26" rx="7" fill="#ff5365" stroke="#851832" stroke-width="4"/></svg></header>
+<div id=msg role=status>正在读取本机配置…</div>
+<section id=desk hidden><footer><h2>群授权档案</h2><button id=reload>刷新群列表</button></footer>
+<p>入群事件或真实 @ 可发现候选。请核实群 OpenID 和许可。邀请人、发过 @ 的人都不一定是群主，默认不设管理员。候选保留 24 小时。</p>
+<div class=casegrid id=cards></div></section>
+<article hidden id=app style="display:none"><div>
+<section><h2>机器人性格</h2><p>直接编辑 personality.md。这里的称呼不会更改 QQ 平台显示名。</p>
+<textarea id=persona aria-label="机器人性格" spellcheck=false></textarea>
+<footer><small id=count></small><button class=save id=write>保存性格</button></footer></section>
+<section><h2>程序设置</h2><p>概率填 0 到 1 的小数，其余数值填整数。主动参数只有在相关权限和开关允许时才起作用。</p>
+<form id=form><div id=grid></div><footer><small>仅保存本区改动</small><button class=save id=apply>保存设置</button></footer></form></section></div>
+<aside><section><h2>侦探笔记 · 热加载</h2><p>运行中的 v0.3 在下一条消息或下一轮定时检查（约 20 秒）读取修改。磁盘保存成功不代表网关在线。</p><p>仅可撤销最近一次性格或参数保存。变更群授权后需重新核实授权。</p><button id=undo disabled>暂无可恢复备份</button></section>
+<section><h2>权限与开关 · 只读</h2><div id=flags></div><p>前两项是本地确认记录，后两项是程序开关。实际授权请到 QQ 开放平台核对。本页不会申请或更改权限。</p></section>
+<details open><summary>磁盘配置预览</summary><pre id=preview></pre></details></aside></article></main>
+<script nonce="NONCE_HERE">
+const $=id=>document.getElementById(id)
+let s,busy=false
+function changes(){
+ const result={}
+ for(const [key,v] of Object.entries(s.values)){
+ const el=$(key), next=key==='timezone'?el.value:el.valueAsNumber
+ if(next!==v) result[key]=next
+ }
+ return result
+}
+function dirty(){return $('persona').value!==s.persona.replace(/\r\n?/g,'\n')}
+function refresh(){
+ $('count').textContent=new TextEncoder().encode($('persona').value).length+' / 65536 字节'
+ $('write').disabled=busy||!dirty()
+ $('apply').disabled=busy||!Object.keys(changes()).length
+ $('undo').disabled=busy||!s.undo
+}
+function groups(){
+ $('desk').hidden=false
+ const cards=$('cards')
+ cards.replaceChildren()
+ const all=[...new Set([...Object.keys(s.cases).filter(g=>!s.groups.includes(g)),...s.groups])]
+ if(!all.length)cards.textContent='暂无线索。保持机器人运行，邀请入群或在群内真正 @ 一次，再刷新群列表。'
+ all.forEach((g,i)=>{
+ const active=s.groups.includes(g),row=Object.hasOwn(s.cases,g)?s.cases[g]:null
+ const box=document.createElement('div')
+ box.className=active?'case':'case new'
+ cards.append(box)
+ function add(tag,text,parent=box){
+ const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+ }
+ add('b','CASE '+String(i+1).padStart(3,'0')+'  /  '+(active?'已授权群':'新案件 · 待授权群'))
+ add('code',g)
+ if(row)add('small',(row.source==='GROUP_ADD_ROBOT'?'机器人入群':'群内 @')+'　'+new Date(row.at*1000).toLocaleString('zh-CN'))
+ const current=Object.hasOwn(s.admins,g)?s.admins[g]:[]
+ const people=row?.people||{}
+ const options=[]
+ add('p',active?'本群机器人管理员 · 勾选后更新':'可选管理员 · 留空即可普通回复')
+ for(const id of new Set([...current,...Object.keys(people)])){
+ const label=add('label',''),el=add('input','',label)
+ el.type='checkbox';el.checked=current.includes(id)
+ label.append(' '+id+' · '+(el.checked?'已授权':people[id]==='GROUP_ADD_ROBOT'?'入群操作者':'发过 @'))
+ options.push([id,el])
+ }
+ if(!options.length)add('small','暂无管理员候选，可让指定成员 @ 后刷新。')
+ const foot=add('footer','')
+ function action(name,title,cls){
+ const btn=add('button',title,foot);btn.className=cls
+ btn.onclick=()=>{
+ const ids=['approve','admins'].includes(name)?options.filter(x=>x[1].checked).map(x=>x[0]):[]
+ const note=name==='approve'?'我已取得群主及相关成员许可，批准机器人在该群运行。':name==='admins'?'确认替换本群管理员名单。':name==='reject'?'清除此候选，后续新事件仍可重新发现。':'撤销本群及管理员权限，保留已有数据。'
+ if(!confirm(g+'\n'+note+(ids.length?'\n我已核实下列管理员身份：\n'+ids.join('\n'):'')))return
+ request('group',{group:g,action:name,admins:ids,consent:true,verified:ids.length>0,stamp:row?.stamp||null})
+ }
+ }
+ action(active?'admins':'approve',active?'更新管理员':'批准授权','save')
+ action(active?'revoke':'reject',active?'撤销授权':'拒绝','danger')
+ })
+}
+$('reload').onclick=()=>request('refresh')
+function render(data,kind){
+ if(kind==='refresh'&&data.version!==s.version)throw Error('磁盘版本已变化，请复制草稿再刷新网页')
+ if(kind==='refresh'||kind==='group'){
+ s=data;groups();return
+ }
+
+ s=data
+ groups()
+ if(kind!=='settings') $('persona').value=s.persona
+ if(kind!=='persona'){
+ $('grid').replaceChildren()
+ for(const [key,v] of Object.entries(s.values)){
+ const label=document.createElement('label'),zone=key==='timezone',el=document.createElement(zone?'select':'input')
+ el.id=key
+ if(zone){label.textContent='时区';for(const z of s.zones)el.add(new Option(z,z))}
+ else{
+ const [name,min,max]=s.fields[key]
+ label.textContent=name
+ Object.assign(el,{type:'number',required:true,min,max,step:key==='proactive_probability'?'any':1})
+ const hint=document.createElement('small');hint.textContent=min+' – '+max;label.append(hint)
+ }
+ el.value=v;label.append(el);$('grid').append(label)
+ }
+ }
+ $('flags').replaceChildren()
+ Object.entries(s.flags).forEach(([name,on],i)=>{
+ const row=document.createElement('p');row.textContent=name+'　'+(i<2?(on?'已确认':'未确认'):(on?'已开启':'已关闭'));$('flags').append(row)
+ })
+ $('preview').textContent=Object.entries(s.values).map(([key,v])=>(s.fields[key]?.[0]||'时区')+'  '+v).join('\n')
+ $('undo').textContent=s.undo?'恢复上次保存前的'+(s.undo==='persona'?'性格':'设置'):'暂无可恢复备份'
+ $('app').hidden=false;$('app').style.display=''
+}
+async function request(kind,value){
+ if(busy)return
+ busy=true
+ $('app').inert=true;$('desk').inert=true
+ const msg=$('msg')
+ msg.className=''
+ try{
+ const write=kind&&kind!=='refresh'
+ const r=await fetch('/api',{method:write?'POST':'GET',headers:{'X-Token':'TOKEN_HERE','Content-Type':'application/json'},body:write?JSON.stringify({kind,value,version:s.version}):undefined})
+ const data=await r.json()
+ if(!r.ok)throw Error(data)
+ render(data,kind)
+ msg.textContent=kind==='refresh'?'已刷新群列表。':kind?(kind==='undo'?'已恢复':'已保存')+'。运行中的 v0.3 将自动读取。':'已载入磁盘配置。性格和程序设置分别保存。'
+ }catch(e){msg.className='error';msg.textContent=e.message+'　如磁盘文件无效，运行中的 v0.3 将沿用最近有效配置。'}
+ finally{busy=false;$('app').inert=false;$('desk').inert=false;if(s)refresh()}
+}
+$('app').oninput=refresh
+$('form').onsubmit=e=>{e.preventDefault();request('settings',changes())}
+$('write').onclick=()=>request('persona',$('persona').value)
+$('undo').onclick=()=>{if(confirm('恢复上一次修改前的文件？两个区的未保存草稿将丢失。'))request('undo',null)}
+window.onbeforeunload=e=>{if(s&&(dirty()||Object.keys(changes()).length)){e.preventDefault();e.returnValue=''}}
+request()
+</script></html>
