@@ -1,4 +1,4 @@
-# Dot v0.3.3.3 · QQ 原生群指令面板
+# Dot v0.3.3.4 · QQ 原生群指令面板
 
 已在 QQ 群中看到指令就已可用，无需重复同步、重启或重新授权。此工具独立运行，不修改机器人运行文件。
 
@@ -8,7 +8,7 @@
 
 - 只读核验用 qq-panel-verify.bat，诊断用 qq-panel-diagnose.bat。两者均会认证并查询腾讯，输出脱敏结构、已识别的命令与权限状态，不创建或修改面板。qq-panel.bat 输入 READ 还会备份查到的面板。
 - **仅从未创建且没有待审核群面板的应用**可双击 qq-panel-setup.bat。输入 FIRST 读取并备份，核对管理页短标记，选择单群或一组群的序号。组内所有群都会关联，未获全部许可请退出。回车预览全部 20 项，或输入 SHORT 省略可能超长的 /清除我的上下文。核对后输入 SYNC 一次，其余输入取消。若发现任何已有群面板，工具停止，不追加、替换或删除。
-- Linux 在项目目录用 .venv/bin/python -I scripts/qq_panel.py 加 --verify、--diagnose 或 --setup。不加参数为 READ。仅 --offline 完全离线列出指令。
+- Linux 在项目目录用 .venv/bin/python -I -X utf8 scripts/qq_panel.py 加 --verify、--diagnose 或 --setup。不加参数为 READ。仅 --offline 完全离线列出指令。
 - 在支持的 PC 客户端检查聊天框下方机器人入口，手机尝试输入 / 或 @ 机器人。检查实际发送文本和群内可见性，敏感信息不要发到群里。平台已返回面板标识但详情有差异时，请只读核对，不要重新创建。接口回读不代表所有客户端已显示。
 
 ## 防止重复创建

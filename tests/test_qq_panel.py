@@ -416,3 +416,23 @@ class Panels(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(tool.Stop):
                 await tool.snapshot(QQ([row]))
         self.assertNotIn('privateValue',log.getvalue())
+
+
+class PanelEncoding(unittest.TestCase):
+    def test_isolated_offline_redirect(self):
+        import subprocess
+        script = 'scripts/qq_panel.py'
+        simulate = (
+            "import runpy, sys; sys.stdout.reconfigure(encoding='cp1252'); "
+            "sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+        )
+        expected = [f'{name} {desc}' for name, desc in tool.MENU.items()]
+        self.assertEqual(len(expected), 20)
+        for args in (['-c', simulate], [], ['-X', 'utf8']):
+            with self.subTest(mode=args):
+                result = subprocess.run(
+                    [sys.executable, '-I', *args, script, '--offline'],
+                    cwd=ROOT, capture_output=True, timeout=30,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.decode('utf-8').splitlines(), expected)

@@ -547,13 +547,13 @@ async def main():
         return
     if args==['--setup']:
         require(sys.stdin.isatty(),'首次配置仅支持交互式本机终端。')
-        print('Dot 0.3.3.3 · 仅用于从未创建过群面板的应用。已有面板请退出，使用只读核验。')
+        print('Dot 0.3.3.4 · 仅用于从未创建过群面板的应用。已有面板请退出，使用只读核验。')
         if input('确认没有既有、正在审核或结果不明的面板，输入 FIRST 查询并预览：').strip()!='FIRST':
             return
         await sync(Client(credentials()),first_only=True)
         return
     require(args in ([],['--verify'],['--diagnose']),'仅支持 --setup、READ、--verify、--diagnose 或 --offline。')
-    print('Dot 0.3.3.3 · 只读核验版。禁止创建、修改或删除面板。')
+    print('Dot 0.3.3.4 · 只读核验版。禁止创建、修改或删除面板。')
     if not args:
         require(sys.stdin.isatty(),'请在本机交互终端运行。')
         if input('输入 READ 查询并在本机备份已有群面板；回车退出：').strip()!='READ':
@@ -590,6 +590,8 @@ async def main():
 
 
 if __name__=='__main__':
+    # Isolated Python ignores PYTHONUTF8. Windows pipes may default to cp1252.
+    sys.stdout.reconfigure(encoding='utf-8')
     logging.disable(logging.CRITICAL)
     try:
         asyncio.run(main())

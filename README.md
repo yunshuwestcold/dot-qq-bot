@@ -1,6 +1,6 @@
 # dot · Dot QQ Bot
 
-## v0.3.3.3 · QQ 原生群指令面板
+## v0.3.3.4 · QQ 原生群指令面板
 
 已显示指令的群无需再次同步。首次配置请先看[操作与指令表](QQ-PANEL-README.md)。用 `qq-panel-verify.bat` 只读核对，仅从未配置过群面板的应用可用 `qq-panel-setup.bat` 选择已授权群并确认创建。升级不需重启。客户端入口取决于平台资格与版本。
 
@@ -50,7 +50,7 @@ bash scripts/start.sh --dry-run
 
 成功时终端显示 `offline simulation` 和一条本地模拟回复。初始化只新建缺失的 `config/settings.json` 和 `personality.md`。默认白名单为空，主动发送和全量采集关闭。重复初始化保留已有内容。常规安装使用 requirements.txt，另外提供 Linux / Python 3.12 的实测依赖快照 requirements.lock.txt。
 
-**试用后台**　Windows 双击 `admin.bat`，Linux 运行 `.venv/bin/python -I scripts/admin.py`。浏览器会打开 [本机管理页](http://127.0.0.1:18763/)。可单独编辑设置。机器人未运行时无法发现新群。后台和机器人分别在各自终端按 Ctrl+C 停止，关网页不会停止服务。
+**试用后台**　Windows 双击 `admin.bat`，Linux 运行 `.venv/bin/python -I -X utf8 scripts/admin.py`。浏览器会打开 [本机管理页](http://127.0.0.1:18763/)。可单独编辑设置。机器人未运行时无法发现新群。后台和机器人分别在各自终端按 Ctrl+C 停止，关网页不会停止服务。
 
 ## 连接真实机器人
 

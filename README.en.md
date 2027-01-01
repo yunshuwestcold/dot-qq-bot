@@ -1,6 +1,6 @@
 # dot · Dot QQ Bot
 
-## v0.3.3.3 · Native QQ group commands
+## v0.3.3.4 · Native QQ group commands
 
 Existing menus need no action. Use `qq-panel-verify.bat` for a read-only check. Only for apps with no existing or pending group menu, run `qq-panel-setup.bat`, type FIRST, check the selected group tags and preview, then type SYNC once. Never retry an uncertain submission. Private backups and submission receipts stay under the home directory in .dot-qq-bot. See the [command table and safeguards](QQ-PANEL-README.md). No bot restart required.
 
@@ -16,7 +16,7 @@ Name authorized groups from either the daily usage cards or the authorization pa
 
 ## v0.3.1 · Daily usage
 
-The dashboard shows daily local model attempts and remaining limits per group and globally. Attempts can include failed calls. Optional QQ Mail alerts are off by default. Run mail-setup.bat on Windows or .venv/bin/python -I scripts/mail_setup.py on Linux with your own account. Use a dedicated SMTP authorization code, then enable alerts on the dashboard. Credentials are stored in a private, unencrypted profile under the home directory. The running bot checks limits independently of the page. See [operating details](docs/USAGE-0.3.1.md).
+The dashboard shows daily local model attempts and remaining limits per group and globally. Attempts can include failed calls. Optional QQ Mail alerts are off by default. Run mail-setup.bat on Windows or .venv/bin/python -I -X utf8 scripts/mail_setup.py on Linux with your own account. Use a dedicated SMTP authorization code, then enable alerts on the dashboard. Credentials are stored in a private, unencrypted profile under the home directory. The running bot checks limits independently of the page. See [operating details](docs/USAGE-0.3.1.md).
 
 ## Offline quick start
 
@@ -29,7 +29,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python scripts/init.py
 bash scripts/start.sh --dry-run
-.venv/bin/python -I scripts/admin.py
+.venv/bin/python -I -X utf8 scripts/admin.py
 ```
 
 Windows PowerShell:
