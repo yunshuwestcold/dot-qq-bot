@@ -1,5 +1,9 @@
 # dot · Dot QQ Bot
 
+## v0.3.3.3 · Native QQ group commands
+
+Existing menus need no action. Use `qq-panel-verify.bat` for a read-only check. Only for apps with no existing or pending group menu, run `qq-panel-setup.bat`, type FIRST, check the selected group tags and preview, then type SYNC once. Never retry an uncertain submission. Private backups and submission receipts stay under the home directory in .dot-qq-bot. See the [command table and safeguards](QQ-PANEL-README.md). No bot restart required.
+
 [中文文档](README.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 
 An independent Python assistant for approved QQ groups. It uses QQ's bot WebSocket gateway, a single selected model provider, local SQLite storage, and a loopback-only dashboard. Features include explicit memories, reminders, group approvals, configurable personality and live reload.

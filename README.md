@@ -1,5 +1,9 @@
 # dot · Dot QQ Bot
 
+## v0.3.3.3 · QQ 原生群指令面板
+
+已显示指令的群无需再次同步。首次配置请先看[操作与指令表](QQ-PANEL-README.md)。用 `qq-panel-verify.bat` 只读核对，仅从未配置过群面板的应用可用 `qq-panel-setup.bat` 选择已授权群并确认创建。升级不需重启。客户端入口取决于平台资格与版本。
+
 [English](README.en.md) · [隐私与删除](PRIVACY.md) · [安全报告](SECURITY.md) · [贡献指南](CONTRIBUTING.md) · [版本记录](CHANGELOG.md)
 
 一个用 Python 编写的 QQ 群助手。通过官方机器人接口收取群事件，为获准的群提供对话、显式记忆、待办和摘要。本地网页管理群授权、性格和调用上限。独立社区项目，与腾讯和各模型厂商无隶属关系。

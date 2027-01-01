@@ -49,3 +49,7 @@ mail-credentials*
 
 # Private group display names
 .dot-group-aliases.json
+
+# Private QQ panel data
+panel-backups/
+panel-receipts/
